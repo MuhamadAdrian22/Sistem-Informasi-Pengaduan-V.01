@@ -1,0 +1,1 @@
+system ini di buat untuk system penggaduan berbasis algoritma naive bayes.
