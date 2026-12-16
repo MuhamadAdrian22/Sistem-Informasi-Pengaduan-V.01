@@ -166,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>Buat Pengaduan | RT 006 RW 011</title>
 
-    <link rel="stylesheet" href="includes/assets/css/style.css">
+    <link rel="stylesheet" href="../includes/assets/css/style.css">
     <style>
         
         /* =====================================
@@ -458,6 +458,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     </style>
+    <link rel="stylesheet" href="../includes/assets/css/theme.css">
 </head>
 
 <body>
@@ -475,7 +476,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </a>
 
-        <nav class="nav-menu" aria-label="Navigasi utama">
+        <button class="nav-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="mainNav">☰</button>
+
+        <nav class="nav-menu" id="mainNav" aria-label="Navigasi utama">
             <a href="../index.php">Beranda</a>
             <a href="form_pengaduan.php" class="active">Buat Pengaduan</a>
             <a href="cek_pengaduan.php">Cek Status</a>
@@ -711,5 +714,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </footer>
 
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.querySelector('.nav-toggle');
+  const menu = document.getElementById('mainNav');
+  if (!toggle || !menu) return;
+  const closeMenu = () => {
+    menu.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Buka navigasi');
+    toggle.textContent = '☰';
+  };
+  toggle.addEventListener('click', () => {
+    const isOpen = menu.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Tutup navigasi' : 'Buka navigasi');
+    toggle.textContent = isOpen ? '×' : '☰';
+  });
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+  });
+});
+</script>
+<script src="../includes/assets/js/script.js" defer></script>
 </body>
 </html>

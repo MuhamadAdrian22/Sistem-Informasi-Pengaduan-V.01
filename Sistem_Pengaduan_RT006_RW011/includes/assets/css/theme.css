@@ -1,0 +1,93 @@
+/* Tema bersama: biru profesional, mode terang dan gelap */
+:root{color-scheme:light;--ui-bg:#f4f7fb;--ui-surface:#fff;--ui-surface-2:#edf2f8;--ui-text:#1d2939;--ui-muted:#66758a;--ui-border:#dce4ee;--ui-primary:#1557a0;--ui-primary-hover:#10477f;--ui-shadow:0 12px 34px rgba(25,55,90,.09)}
+html[data-theme="dark"]{color-scheme:dark;--ui-bg:#111827;--ui-surface:#1b2636;--ui-surface-2:#243247;--ui-text:#edf3fb;--ui-muted:#aab8ca;--ui-border:#34445a;--ui-primary:#6da8ee;--ui-primary-hover:#8bbaf2;--ui-shadow:0 12px 34px rgba(0,0,0,.24)}
+html,body{background:var(--ui-bg)!important;color:var(--ui-text)!important;transition:background-color .2s,color .2s}
+.navbar,.rt-admin-top{background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)}
+.navbar .brand strong,.rt-admin-brand{color:var(--ui-text)!important}.navbar .brand small,.rt-admin-brand small{color:var(--ui-muted)!important}
+.nav-menu a:not(.nav-login){color:var(--ui-muted)!important}.nav-menu a:hover,.nav-menu a.active{color:var(--ui-primary)!important}
+.nav-menu .nav-login,.rt-admin-logout{background:var(--ui-primary)!important;color:#fff!important}
+.hero{background:var(--ui-bg)!important;color:var(--ui-text)!important}.hero-bg{display:none!important}.hero::after{display:none!important}.hero h1,.hero-title,.hero-title .hero-word,.section-heading h2{color:var(--ui-text)!important}.hero-title>span:last-child .hero-word,.hero h1 span,.eyebrow{color:var(--ui-primary)!important}.hero-text>p,.hero-note,.section-heading p{color:var(--ui-muted)!important}
+.services,.information,.footer{background:var(--ui-bg)!important;color:var(--ui-text)!important}.information h2,.services h2,.footer{color:var(--ui-text)!important}.information-content>p{color:var(--ui-muted)!important}
+.visual-card,.service-card,.admin-info,.card,.panel,.form-card,.status-card,.login-card,.table-wrap,.content-card{background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)}
+input,textarea,select{background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}input::placeholder,textarea::placeholder{color:var(--ui-muted)!important}
+table th{background:var(--ui-surface-2)!important;color:var(--ui-text)!important}table td{color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+.rt-drawer{background:var(--ui-surface)!important;color:var(--ui-text)!important}.rt-drawer p,.rt-drawer nav a{color:var(--ui-muted)!important}.rt-drawer nav a:hover,.rt-drawer nav a.active{background:var(--ui-surface-2)!important;color:var(--ui-primary)!important;border-color:var(--ui-primary)!important}.rt-drawer-backdrop{background:rgba(10,20,35,.55)!important}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 12px;border:1px solid var(--ui-border);border-radius:9px;background:var(--ui-surface);color:var(--ui-text);font:600 12px/1 inherit;cursor:pointer;white-space:nowrap}.theme-toggle:hover{border-color:var(--ui-primary);color:var(--ui-primary)}
+.rt-admin-top .theme-toggle{margin-left:8px}.nav-menu .theme-toggle{margin-left:4px}
+@media(max-width:760px){.nav-menu .theme-toggle{width:100%;justify-content:center;margin:8px 0 0}.rt-admin-top .theme-toggle{padding:7px 9px}.rt-admin-brand small{font-size:9px}}
+.login-page{background:var(--ui-bg)!important}.login-card{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;backdrop-filter:none!important}.login-card h2,.login-card label{color:var(--ui-text)!important}.login-card .subtitle,.login-back{color:var(--ui-muted)!important}.login-card button{background:var(--ui-primary)!important;color:#fff!important}.login-card input{background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+
+
+/* =====================================================
+   PENYELARASAN VISUAL v2: BACKGROUND, SURFACE & KONTRAS
+===================================================== */
+:root {
+  --ui-bg: #edf3fa;
+  --ui-surface: rgba(255,255,255,.91);
+  --ui-surface-2: rgba(242,247,252,.94);
+  --ui-text: #1b2b40;
+  --ui-muted: #5d6d82;
+  --ui-border: rgba(54,86,125,.16);
+  --ui-primary: #1557a0;
+  --ui-primary-hover: #10477f;
+  --ui-shadow: 0 14px 36px rgba(24,54,91,.10);
+}
+html[data-theme="dark"] {
+  --ui-bg: #101b2b;
+  --ui-surface: rgba(25,39,58,.91);
+  --ui-surface-2: rgba(34,51,73,.94);
+  --ui-text: #edf4fc;
+  --ui-muted: #b4c2d3;
+  --ui-border: rgba(177,199,225,.17);
+  --ui-primary: #83b8f2;
+  --ui-primary-hover: #a4ccf7;
+  --ui-shadow: 0 16px 40px rgba(0,0,0,.22);
+}
+html, body { min-height:100%; background:var(--ui-bg)!important; color:var(--ui-text)!important; }
+body { position:relative; isolation:isolate; }
+body::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:url("../img/foto1.jpg") center/cover no-repeat;
+  opacity:.105;
+}
+html[data-theme="dark"] body::before { opacity:.16; filter:brightness(.68) saturate(.78); }
+/* Hero uses the same photograph with a mode-aware veil, rather than a separate palette. */
+.hero { background:transparent!important; color:var(--ui-text)!important; }
+.hero-bg {
+  display:block!important; inset:0!important; transform:none!important;
+  background-image:linear-gradient(100deg,rgba(239,245,252,.88),rgba(239,245,252,.72)),url("../img/foto1.jpg")!important;
+  background-position:center!important; background-size:cover!important;
+}
+html[data-theme="dark"] .hero-bg {
+  background-image:linear-gradient(100deg,rgba(10,20,34,.88),rgba(10,20,34,.76)),url("../img/foto1.jpg")!important;
+}
+.hero::after { background:linear-gradient(180deg,transparent 58%,var(--ui-bg) 100%)!important; }
+.hero h1,.hero-title,.hero-title .hero-word,.section-heading h2,
+.information h2 { color:var(--ui-text)!important; }
+.hero-title>span:last-child .hero-word,.hero h1 span,.eyebrow,
+.hero .eyebrow,.services .eyebrow { color:var(--ui-primary)!important; }
+.hero-text>p,.hero-note,.section-heading p,.information-content>p { color:var(--ui-muted)!important; }
+.navbar,.rt-admin-top { background:var(--ui-surface)!important; backdrop-filter:blur(16px); }
+.services,.information,.footer { background:transparent!important; color:var(--ui-text)!important; }
+.visual-card,.service-card,.admin-info,.card,.panel,.form-card,.status-card,
+.login-card,.table-wrap,.content-card {
+  background:var(--ui-surface)!important; color:var(--ui-text)!important;
+  border:1px solid var(--ui-border)!important; box-shadow:var(--ui-shadow)!important;
+  backdrop-filter:blur(12px);
+}
+.service-card h3,.visual-card h3,.topbar h1,.login-card h2,.login-card label { color:var(--ui-text)!important; }
+.service-card p,.visual-card p,.topbar p,.login-card .subtitle { color:var(--ui-muted)!important; }
+.information { border-top:1px solid var(--ui-border); border-bottom:1px solid var(--ui-border); }
+.footer { color:var(--ui-muted)!important; border-top:1px solid var(--ui-border); }
+input,textarea,select { background:var(--ui-surface-2)!important; color:var(--ui-text)!important; border-color:var(--ui-border)!important; }
+.theme-toggle {
+  width:40px!important; min-width:40px; height:40px; min-height:40px!important;
+  padding:0!important; gap:0!important; border-radius:50%!important;
+  background:var(--ui-surface)!important; color:var(--ui-text)!important;
+  border:1px solid var(--ui-border)!important; font-size:20px!important;
+  box-shadow:0 4px 14px rgba(20,45,75,.08);
+}
+.theme-toggle span { font-size:20px; line-height:1; }
+@media(max-width:760px) {
+  .nav-menu .theme-toggle { width:40px!important; align-self:center; margin:8px 0 2px!important; }
+}

@@ -22,7 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$adminSudahAda) {
     } elseif ($password !== $konfirmasi) {
         $pesan = 'Konfirmasi password tidak cocok.';
     } else {
-        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
+        $hash = password_hash($password, $algo);
 
         $stmt = mysqli_prepare(
             $conn,

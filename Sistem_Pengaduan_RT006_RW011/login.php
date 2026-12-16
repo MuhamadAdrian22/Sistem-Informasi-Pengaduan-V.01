@@ -1,126 +1,70 @@
-  <style>
-        body {
-            position: relative;
-            min-height: 100vh;
-            background: #101b2b !important;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background:
-                linear-gradient(
-                    rgba(8, 17, 29, 0.72),
-                    rgba(8, 17, 29, 0.86)
-                ),
-                url("includes/assets/img/foto1.jpg") center center / cover no-repeat;
-        }
-
-        .hero,
-        .services {
-            background: transparent !important;
-        }
-
-        .hero,
-        .hero h1,
-        .section-heading h2 {
-            color: #0056f5;
-        }
-
-        .hero h1 span {
-            color: #a8c5ad;
-        }
-
-        .hero .eyebrow,
-        .services .eyebrow {
-            color: #c2d8c6;
-        }
-
-        .hero-text > p,
-        .hero-note,
-        .section-heading p {
-            color: #e0e7ed;
-        }
-
-        .information {
-            background: rgba(10, 24, 39, 0.90) !important;
-            color: #ffffff;
-        }
-
-        .information h2 {
-            color: #ffffff;
-        }
-
-        .information-content > p {
-            color: #d7e0e8;
-        }
-
-        .visual-card,
-        .service-card {
-            background: rgba(255, 255, 255, 0.97);
-        }
-
-        .footer {
-            background: #0b1421;
-        }
-
-        @media (max-width: 560px) {
-            body::before {
-                background-attachment: scroll;
-            }
-        }
-    </style>
-</head>
-
 <?php
-session_start();
+require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/config/koneksi.php';
 
-// Jika sudah login, langsung menuju dashboard
-if (isset($_SESSION['admin_id'])) {
-    header("Location: admin/dashboard.php");
+if (!empty($_SESSION['admin_id'])) {
+    header('Location: admin/dashboard.php');
     exit;
 }
 
 $error = '';
-
+$rateDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'rt006_login_limits';
+if (!is_dir($rateDir)) { @mkdir($rateDir, 0700, true); }
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+$usernameInput = trim((string) ($_POST['username'] ?? ''));
+$rateKey = hash('sha256', $ip);
+$rateFile = $rateDir . DIRECTORY_SEPARATOR . $rateKey . '.json';
+$now = time();
+$attempts = ['count' => 0, 'start' => $now, 'locked_until' => 0];
+if (is_file($rateFile)) {
+    $saved = json_decode((string) @file_get_contents($rateFile), true);
+    if (is_array($saved) && ($now - (int)($saved['start'] ?? 0)) < 900) $attempts = array_merge($attempts, $saved);
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    if ($username === '' || $password === '') {
+    if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
+        $error = 'Sesi formulir tidak valid atau kedaluwarsa. Muat ulang halaman.';
+    } elseif ((int)$attempts['locked_until'] > $now) {
+        $remaining = (int)$attempts['locked_until'] - $now;
+        $error = 'Terlalu banyak percobaan. Coba lagi dalam ' . ceil($remaining / 60) . ' menit.';
+    } elseif ($usernameInput === '' || (string)($_POST['password'] ?? '') === '') {
         $error = 'Username dan password wajib diisi.';
     } else {
-        $stmt = mysqli_prepare(
-            $conn,
-            "SELECT id, username, password, nama_lengkap
-             FROM admin_users
-             WHERE username = ?
-             LIMIT 1"
-        );
-
-        mysqli_stmt_bind_param($stmt, "s", $username);
+        $passwordInput = (string) $_POST['password'];
+        $stmt = mysqli_prepare($conn, "SELECT id, username, password, nama_lengkap FROM admin_users WHERE username = ? LIMIT 1");
+        mysqli_stmt_bind_param($stmt, 's', $usernameInput);
         mysqli_stmt_execute($stmt);
+        $admin = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        mysqli_stmt_close($stmt);
 
-        $result = mysqli_stmt_get_result($stmt);
-        $admin = mysqli_fetch_assoc($result);
-
-        if ($admin && password_verify($password, $admin['password'])) {
+        if ($admin && password_verify($passwordInput, $admin['password'])) {
+            $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
+            if (password_needs_rehash($admin['password'], $algo)) {
+                $newHash = password_hash($passwordInput, $algo);
+                $up = mysqli_prepare($conn, 'UPDATE admin_users SET password = ? WHERE id = ?');
+                mysqli_stmt_bind_param($up, 'si', $newHash, $admin['id']);
+                mysqli_stmt_execute($up);
+                mysqli_stmt_close($up);
+            }
+            @unlink($rateFile);
             session_regenerate_id(true);
-
-            $_SESSION['admin_id'] = $admin['id'];
+            $_SESSION = [];
+            $_SESSION['admin_id'] = (int)$admin['id'];
             $_SESSION['admin_username'] = $admin['username'];
             $_SESSION['admin_nama'] = $admin['nama_lengkap'];
-
-            header("Location: admin/dashboard.php");
+            $_SESSION['created_at'] = time();
+            $_SESSION['last_activity'] = time();
+            csrfToken();
+            header('Location: admin/dashboard.php');
             exit;
-        } else {
-            $error = 'Username atau password salah.';
         }
 
-        mysqli_stmt_close($stmt);
+        $attempts['count'] = (int)$attempts['count'] + 1;
+        $attempts['start'] = $attempts['start'] ?: $now;
+        if ($attempts['count'] >= 5) $attempts['locked_until'] = $now + 900;
+        @file_put_contents($rateFile, json_encode($attempts), LOCK_EX);
+        $error = ((int)$attempts['locked_until'] > $now)
+            ? 'Terlalu banyak percobaan. Akun/IP dikunci sementara selama 15 menit.'
+            : 'Username atau password salah. Sisa percobaan: ' . max(0, 5 - (int)$attempts['count']) . '.';
     }
 }
 ?>
@@ -130,90 +74,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Administrator</title>
+    <link rel="stylesheet" href="includes/assets/css/style.css">
     <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 410px;
-            padding: 35px;
-            background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 8px 30px rgba(0,0,0,.08);
-        }
-
-        h2 {
-            margin: 0 0 8px;
-            color: #163453;
-            text-align: center;
-        }
-
-        .subtitle {
-            margin-bottom: 28px;
-            color: #64748b;
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin: 16px 0 7px;
-            color: #334155;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 24px;
-            padding: 13px;
-            border: 0;
-            border-radius: 7px;
-            background: #1e4774;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover { background: #163453; }
-
-        .error {
-            padding: 12px;
-            margin-bottom: 15px;
-            border-radius: 7px;
-            background: #fee2e2;
-            color: #991b1b;
-        }
+      body.login-page { min-height:100vh; display:grid; place-items:center; padding:24px; background:linear-gradient(rgba(8,17,29,.78),rgba(8,17,29,.88)),url("includes/assets/img/foto1.jpg") center/cover fixed; }
+      .login-card { width:min(100%,430px); padding:38px; border:1px solid rgba(255,255,255,.22); border-radius:22px; background:rgba(13,29,45,.92); color:#f5f7f5; box-shadow:0 25px 70px rgba(0,0,0,.3); backdrop-filter:blur(14px); }
+      .login-card h2 { margin:0 0 8px; color:#fff; text-align:center; }
+      .login-card .subtitle { margin:0 0 28px; color:#c5d1ca; text-align:center; }
+      .login-card label { display:block; margin:16px 0 7px; color:#e5ece7; font-weight:600; }
+      .login-card input { width:100%; padding:13px 14px; border:1px solid rgba(255,255,255,.2); border-radius:9px; color:#fff; background:rgba(255,255,255,.08); }
+      .login-card button { width:100%; margin-top:24px; padding:14px; border:0; border-radius:9px; background:#879b8b; color:#102033; font-weight:800; cursor:pointer; }
+      .login-card .error { padding:12px; margin-bottom:15px; border-radius:8px; background:#512d32; color:#ffe1e3; }
+      .login-back { display:block; margin-top:18px; text-align:center; color:#c8d8cd; }
     </style>
+    <link rel="stylesheet" href="includes/assets/css/theme.css">
 </head>
-<body>
+<body class="login-page">
 <div class="login-card">
     <h2>Login Administrator</h2>
     <p class="subtitle">Sistem Pengaduan Warga RT 006 / RW 011</p>
 
+    <?php if (isset($_GET['expired'])): ?><div class="error">Sesi Anda telah berakhir. Silakan login kembali.</div><?php endif; ?>
     <?php if ($error !== ''): ?>
         <div class="error">
             <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
         </div>
     <?php endif; ?>
 
-    <form method="POST">
+    <form method="POST" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
         <label>Username</label>
         <input type="text" name="username"
                required autocomplete="username">
@@ -224,6 +112,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <button type="submit">Masuk</button>
     </form>
+    <a class="login-back" href="index.php">Kembali ke halaman utama</a>
 </div>
+<script src="includes/assets/js/script.js" defer></script>
 </body>
 </html>

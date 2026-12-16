@@ -505,11 +505,25 @@ function e($value) {
                 grid-template-columns: 1fr 1fr;
             }
         }
+
+        /* Navigasi administrator berbasis hamburger drawer */
+        .layout { display:block; }
+        .sidebar { position:fixed; z-index:1001; top:0; left:0; height:100vh; overflow-y:auto; transform:translateX(-105%); transition:transform .28s ease; box-shadow:15px 0 40px rgba(0,0,0,.2); }
+        .sidebar.open { transform:translateX(0); }
+        .dashboard-menu-toggle { width:42px; height:42px; flex:0 0 42px; border:0; border-radius:9px; background:#879b8b; color:#102033; font-size:23px; cursor:pointer; }
+        .topbar { justify-content:flex-start; }
+        .topbar-actions { margin-left:auto; }
+        .dashboard-menu-backdrop { position:fixed; inset:0; z-index:1000; background:rgba(7,17,29,.72); opacity:0; visibility:hidden; transition:.25s; }
+        .dashboard-menu-backdrop.open { opacity:1; visibility:visible; }
+        @media(max-width:760px) { .sidebar { width:min(280px,86vw); height:100vh; padding:24px 18px; } .topbar { flex-direction:row; align-items:center; } .topbar-actions { width:auto; } }
+
     </style>
+    <link rel="stylesheet" href="../includes/assets/css/theme.css">
 </head>
 
 <body>
 
+<div class="dashboard-menu-backdrop"></div>
 <div class="layout">
 
     <aside class="sidebar">
@@ -541,7 +555,7 @@ function e($value) {
     <main class="main">
 
         <header class="topbar">
-
+            <button type="button" class="dashboard-menu-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
             <div>
                 <h1>Dashboard Administrator</h1>
                 <p>Ringkasan dan monitoring pengaduan warga.</p>
@@ -728,5 +742,9 @@ function e($value) {
 
 </div>
 
+<script>
+(()=>{const b=document.querySelector('.dashboard-menu-toggle'),d=document.querySelector('.sidebar'),o=document.querySelector('.dashboard-menu-backdrop');if(!b||!d||!o)return;const close=()=>{d.classList.remove('open');o.classList.remove('open');b.setAttribute('aria-expanded','false');b.textContent='☰'};b.addEventListener('click',()=>{const open=!d.classList.contains('open');d.classList.toggle('open',open);o.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));b.textContent=open?'×':'☰'});o.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});})();
+</script>
+<script src="../includes/assets/js/script.js" defer></script>
 </body>
 </html>
